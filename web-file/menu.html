@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu — Ember &amp; Bun</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Jost:wght@400..700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="panels.css"></head>
+<body class="sub"><main class="page">
+<div class="eb">The menu</div><h1 class="h">The house menu.</h1><p class="sub">Real burgers. Real flavour. Always fresh.</p>
+<div class="bar" id="bar"><button class="chip" data-c="all">All</button><button class="chip" data-c="burgers">Burgers</button><button class="chip" data-c="sides">Sides</button><button class="chip" data-c="drinks">Drinks</button><button class="chip" data-c="extras">Extras</button><button class="chip" id="sur">Surprise me</button><input id="f" type="search" placeholder="Search the menu" aria-label="Search the menu"></div>
+<div class="grid" id="grid"></div><p class="empty" id="empty" hidden>Nothing matches that yet. Try another word or pick All.</p></main>
+<div id="mod" role="dialog" aria-modal="true"><div class="mbox" id="mb"></div></div>
+<script src="site.js"></script>
+<script>
+const P=new URLSearchParams(location.search);let cat=P.get('c')||'all',q=(P.get('q')||'').toLowerCase();$('#f').value=P.get('q')||'';
+function card(m,i){const a=document.createElement('article');a.id=m.id;a.className='card'+(m.ph?'':' txt');a.style.animationDelay=Math.min(i,12)*40+'ms';
+a.innerHTML=(m.ph?`<div class="ph"><img src="images/${m.id}.jpg" alt="${m.n}" loading="lazy"></div>`:'')+`<div class="r"><h3>${m.n}</h3><b>${EGP(m.p)}</b></div><p>${m.d}</p><div class="f"><small>${m.t}</small><button class="add">Add +</button></div>`;
+const im=a.querySelector('img');if(im)im.onerror=()=>a.remove();
+a.querySelector('.add').onclick=e=>{e.stopPropagation();m.c==='burgers'?open(m):addCart(m.id)};a.onclick=()=>open(m);return a}
+function render(){const g=$('#grid');g.innerHTML='';const l=MENU.filter(m=>(cat==='all'||m.c===cat)&&(!q||(m.n+m.d+m.t).toLowerCase().includes(q)));l.forEach((m,i)=>g.append(card(m,i)));$('#empty').hidden=!!l.length;$$('.chip[data-c]').forEach(c=>c.classList.toggle('on',c.dataset.c===cat))}
+$$('.chip[data-c]').forEach(c=>c.onclick=()=>{cat=c.dataset.c;q='';$('#f').value='';render()});
+$('#f').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+$('#sur').onclick=()=>{const b=MENU.filter(m=>m.c==='burgers'),m=b[Math.floor(Math.random()*b.length)];cat='burgers';q='';$('#f').value='';render();const el=document.getElementById(m.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500);setTimeout(()=>open(m),900)};
+function open(m){let qn=1;const sel=new Set(),box=$('#mb');
+const draw=()=>{const ex=[...sel].reduce((a,i)=>a+ADDONS[i].p,0),tot=(m.p+ex)*qn;
+box.innerHTML=`<button class="x" aria-label="Close">✕</button><div class="ph">${m.ph?`<img src="images/${m.id}.jpg" alt="${m.n}">`:''}</div><div class="in"><small class="eb">${m.t}</small><h2>${m.n}</h2><p>${m.d}</p>`+(m.c==='burgers'?`<div style="margin-top:14px">${ADDONS.map((a,i)=>`<label class="opt"><span><input type="checkbox" ${sel.has(i)?'checked':''} data-i="${i}">${a.n}</span><b style="color:var(--mus)">+${a.p}</b></label>`).join('')}</div>`:'')+
+`<div class="act"><span class="qty"><button data-d="-1" aria-label="Less">−</button>${qn}<button data-d="1" aria-label="More">+</button></span><button class="btn fill" id="go">Add to order · ${EGP(tot)}</button></div></div>`;
+box.querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?sel.add(+c.dataset.i):sel.delete(+c.dataset.i);draw()});
+box.querySelectorAll('.qty button').forEach(b=>b.onclick=()=>{qn=Math.max(1,Math.min(20,qn+ +b.dataset.d));draw()});
+box.querySelector('.x').onclick=close;box.querySelector('#go').onclick=()=>{addCart(m.id,qn,[...sel].map(i=>ADDONS[i]));close()}};
+draw();$('#mod').classList.add('on')}
+function close(){$('#mod').classList.remove('on')}$('#mod').onclick=e=>{if(e.target.id==='mod')close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+render();if(location.hash){const el=document.getElementById(location.hash.slice(1));el&&setTimeout(()=>el.scrollIntoView({block:'center'}),200)}
+</script></body></html>

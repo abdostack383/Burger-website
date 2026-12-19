@@ -1,0 +1,25 @@
+/* shared panels: drawer, search, chat, toast, footer (px units so every page can use it) */
+.cartl{font:600 13.5px Jost,sans-serif;letter-spacing:.14em;color:var(--mus);white-space:nowrap}
+.sr,.mb{cursor:pointer}
+#scrim{position:fixed;inset:0;background:#000a;opacity:0;visibility:hidden;transition:.3s;z-index:60}#scrim.on{opacity:1;visibility:visible}
+#drw{position:fixed;top:0;left:0;height:100%;width:min(360px,86vw);background:#16120c;z-index:70;transform:translateX(-105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:80px 32px 32px;display:flex;flex-direction:column;gap:6px;border-right:1px solid #E3B23C33}
+#drw.on{transform:none}#drw a{font:400 30px Castoro,serif;text-transform:uppercase;padding:8px 0;color:var(--ink);border-bottom:1px solid #F6EEDC14;transition:.2s}#drw a:hover{color:var(--mus);padding-left:8px}
+.x{position:absolute;top:18px;right:18px;font-size:22px;width:40px;height:40px;color:var(--ink)}
+#srchp{position:fixed;left:50%;top:14vh;width:min(640px,92vw);transform:translate(-50%,-20px);background:#16120c;border:1px solid #E3B23C55;border-radius:22px;padding:28px;z-index:70;opacity:0;visibility:hidden;transition:.3s}
+#srchp.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#sq{width:100%;background:none;border:0;border-bottom:2px solid var(--mus);color:var(--ink);font:400 26px Castoro,serif;padding:8px 40px 10px 0;outline:0}
+#sres{margin-top:12px;max-height:50vh;overflow:auto}#sres a{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #F6EEDC14;font:400 20px Castoro,serif}#sres a:hover{color:var(--mus)}#sres b{font:600 13px Jost;letter-spacing:.12em;color:var(--mus)}#sres p{padding:12px 4px;color:#F6EEDCaa}
+#cht{position:fixed;right:20px;bottom:100px;width:min(340px,calc(100vw - 32px));height:min(460px,70vh);background:#16120c;border:1px solid #E3B23C55;border-radius:20px;z-index:65;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(14px);transition:.3s;overflow:hidden}
+#cht.on{opacity:1;visibility:visible;transform:none}#cht .hd{background:var(--mus);color:#17130F;padding:14px 18px;font:600 15px Jost;letter-spacing:.1em;position:relative}#cht .hd .x{top:2px;right:4px;color:#17130F;font-size:18px}
+#cm2{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;font:400 16px/1.35 Castoro,serif}
+#cm2 .bt,#cm2 .me{padding:9px 13px;border-radius:14px;max-width:86%}#cm2 .bt{background:#2a2216}#cm2 .me{background:var(--mus);color:#17130F;align-self:flex-end}#cm2 a{color:var(--mus);text-decoration:underline}
+#qr{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}#qr button{border:1px solid #E3B23C88;color:var(--mus);border-radius:99px;padding:5px 11px;font:600 11px Jost;letter-spacing:.08em}#qr button:hover{background:var(--mus);color:#17130F}
+#cf2{display:flex;border-top:1px solid #F6EEDC22}#cf2 input{flex:1;background:none;border:0;color:var(--ink);padding:13px 14px;font:400 16px Castoro;outline:0}#cf2 button{padding:0 16px;color:var(--mus);font:600 12px Jost;letter-spacing:.1em}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--mus);color:#17130F;padding:12px 20px;border-radius:99px;font:600 13px Jost,sans-serif;letter-spacing:.06em;z-index:80;opacity:0;visibility:hidden;transition:.3s;white-space:nowrap}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast a{margin-left:10px;text-decoration:underline}
+footer#contact{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.3fr;gap:40px;padding:70px 5vw 50px;border-top:1px solid #E3B23C33;background:#0d0a06;font:400 17px/1.5 Castoro,serif;color:#F6EEDCcc;position:relative;z-index:2}
+footer h4{font:600 12px Jost;letter-spacing:.16em;color:var(--mus);text-transform:uppercase;margin-bottom:12px}footer a{display:block;padding:3px 0}footer a:hover{color:var(--mus)}footer .logo2{font:400 30px Castoro;letter-spacing:.03em;color:var(--ink);margin-bottom:10px}footer b{color:var(--ink)}
+footer form{display:grid;gap:8px}footer input,footer textarea{background:#16120c;border:1.5px solid #F6EEDC33;border-radius:12px;padding:10px 12px;color:var(--ink);font:400 16px Castoro;width:100%}footer .bad{border-color:#d94a36}
+footer .btn{height:42px;padding:0 20px;font-size:12px;justify-self:start}.msg{font-size:14px;color:var(--mus);min-height:1.2em}
+@media(max-width:820px){footer#contact{grid-template-columns:1fr 1fr;gap:28px}#chat{z-index:21}#cht{bottom:80px}}
+@media(max-width:520px){footer#contact{grid-template-columns:1fr}}

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your order — Ember &amp; Bun</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Jost:wght@400..700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="panels.css"></head>
+<body class="sub"><main class="page">
+<div id="flow"><div class="eb">Order</div><h1 class="h">Your order.</h1><p class="sub">Smashed to order, delivered hot.</p>
+<div class="ord"><section><div id="items"></div><div class="up" id="up"></div></section>
+<aside class="box"><h3>Checkout</h3>
+<div class="seg" id="mode"><button class="on" data-m="d">Delivery</button><button data-m="p">Pickup</button></div>
+<input id="nm" placeholder="Full name" autocomplete="name"><input id="ph" placeholder="Phone number" inputmode="tel" autocomplete="tel">
+<input id="ad" placeholder="Delivery address" autocomplete="street-address"><textarea id="nt" rows="2" placeholder="Notes (no onions, extra napkins…)"></textarea>
+<div class="seg" id="pay"><button class="on" data-p="Cash">Cash</button><button data-p="Card">Card on arrival</button></div>
+<div class="pr"><input id="pc" placeholder="Promo code (try EMBER10)" aria-label="Promo code"><button id="pa">Apply</button></div><p class="err" id="pe"></p>
+<div class="tot"><span>Subtotal</span><span id="st"></span></div><div class="tot"><span id="dl">Delivery</span><span id="dv"></span></div><div class="tot" id="dr" hidden><span>Promo EMBER10</span><span id="dc"></span></div><div class="tot g"><span>Total</span><span id="tt2"></span></div>
+<p class="err" id="er"></p><button class="btn fill" id="place" style="width:100%">Place order</button>
+<p class="note">Demo checkout: there is no server, so no payment is taken and no real order is sent.</p></aside></div></div>
+<div id="done"><div class="eb">Order received</div><div class="big" id="on"></div><p class="sub" id="os"></p>
+<div class="trk" id="trk"><div class="on">Received</div><div>Smashing</div><div>Stacking</div><div id="l4">On the way</div></div>
+<p id="eta" class="sub"></p><a class="btn" href="menu.html">Order something else</a> <a class="btn fill" href="index.html">Back home</a></div></main>
+<script src="site.js"></script>
+<script>
+let mode='d',pay='Cash',promo=false;const SUGG=['classic-fries','cola','cheese-sauce'];
+const find=id=>MENU.find(m=>m.id===id);
+function totals(){const c=store.get(),s=c.reduce((a,x)=>a+x.p*x.q,0),dv=mode==='d'?(s>=400||!s?0:25):0,dc=promo?Math.round(s*.1):0;return{c,s,dv,dc,t:s+dv-dc}}
+function draw(){const T=totals(),el=$('#items');
+el.innerHTML=T.c.length?T.c.map((x,i)=>{const m=find(x.id);return`<div class="cl">${m&&m.ph?`<img src="images/${x.id}.jpg" alt="">`:`<div class="np">${m?m.c:''}</div>`}<div><h4>${x.n}</h4>${x.o.length?`<small>+ ${x.o.join(', ')}</small>`:''}<small>${EGP(x.p)} each</small><button class="rm" data-r="${i}">Remove</button></div><span class="qty"><button data-i="${i}" data-d="-1" aria-label="Less">−</button>${x.q}<button data-i="${i}" data-d="1" aria-label="More">+</button></span></div>`}).join('')
+:'<p class="empty">Your order is empty. <a href="menu.html" style="color:var(--mus);text-decoration:underline">Pick something from the menu</a>.</p>';
+el.querySelectorAll('.qty button').forEach(b=>b.onclick=()=>{const c=store.get(),x=c[+b.dataset.i];x.q+=+b.dataset.d;if(x.q<1)c.splice(+b.dataset.i,1);store.set(c);draw()});
+el.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{const c=store.get();c.splice(+b.dataset.r,1);store.set(c);draw()});
+$('#st').textContent=EGP(T.s);$('#dv').textContent=mode==='p'?'Free':T.dv?EGP(T.dv):(T.s?'Free':EGP(0));$('#dl').textContent=mode==='p'?'Pickup':'Delivery'+(T.s&&T.s<400?' (free over EGP 400)':'');
+$('#dr').hidden=!promo;$('#dc').textContent='− '+EGP(T.dc);$('#tt2').textContent=EGP(T.t);
+$('#up').innerHTML=T.c.length?'<span class="eb">Add on</span>'+SUGG.map(id=>{const m=find(id);return`<button class="chip" data-a="${id}">+ ${m.n} · ${m.p}</button>`}).join(''):'';
+$$('#up .chip').forEach(b=>b.onclick=()=>{addCart(b.dataset.a);draw()})}
+$$('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#mode button').forEach(x=>x.classList.toggle('on',x===b));$('#ad').style.display=mode==='p'?'none':'';draw()});
+$$('#pay button').forEach(b=>b.onclick=()=>{pay=b.dataset.p;$$('#pay button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#pa').onclick=()=>{const v=$('#pc').value.trim().toUpperCase();promo=v==='EMBER10';$('#pe').textContent=promo?'Code applied: 10% off.':'That code is not valid. Try EMBER10.';$('#pe').style.color=promo?'var(--mus)':'';draw()};
+$('#place').onclick=()=>{const T=totals(),n=$('#nm'),p=$('#ph'),a=$('#ad'),er=$('#er');
+const ok=[n.value.trim().length>1,/^[0-9+\s-]{7,}$/.test(p.value),mode==='p'||a.value.trim().length>4];[n,p,a].forEach((x,i)=>x.classList.toggle('bad',!ok[i]));
+if(!T.c.length)return er.textContent='Add at least one item first.';if(!ok.every(Boolean))return er.textContent='Please check the highlighted fields.';er.textContent='';
+const no='EB-'+Math.floor(1000+Math.random()*9000);store.set([]);$('#flow').style.display='none';$('#done').classList.add('on');scrollTo(0,0);
+$('#on').textContent=no;$('#os').textContent=`Thanks ${n.value.trim().split(' ')[0]}! ${mode==='d'?'Delivering to '+a.value.trim():'Ready for pickup'} · ${EGP(T.t)} · pay by ${pay.toLowerCase()}.`;
+$('#l4').textContent=mode==='d'?'On the way':'Ready';let st=0,min=mode==='d'?35:20;const steps=$$('#trk div');
+$('#eta').textContent=`Estimated time: about ${min} minutes`;
+const iv=setInterval(()=>{st++;steps.forEach((x,i)=>x.classList.toggle('on',i<=st));min=Math.max(5,min-8);$('#eta').textContent=st>=3?(mode==='d'?'Your burger is on its way. Enjoy!':'Your order is ready at the counter. Enjoy!'):`Estimated time: about ${min} minutes`;if(st>=3)clearInterval(iv)},3500)};
+if(!(store.get().length))$('#ad').focus&&0;draw();
+</script></body></html>
